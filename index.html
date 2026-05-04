@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Canteen Order System</title>
+  <style>
+    /* Color Palette & Variables */
+    :root {
+      --navy: #1a2a6c;
+      --dirty-white: #f4f4f2;
+      --pure-white: #ffffff;
+      --text-main: #2c3e50;
+      --accent-gray: #d1d8e0;
+      --success-green: #27ae60;
+    }
+
+    * { 
+      box-sizing: border-box; 
+      margin: 0; 
+      padding: 0; 
+    }
+
+    body { 
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+      background-color: var(--dirty-white); 
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+
+    /* Main Card Container */
+    .app-container {
+      background: var(--pure-white);
+      width: 100%;
+      max-width: 700px;
+      padding: 40px;
+      border-radius: 16px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
+    }
+
+    h1 { 
+      font-size: 26px; 
+      color: var(--navy);
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    .subtitle { 
+      font-size: 14px; 
+      color: #7f8c8d;
+      margin-bottom: 25px;
+      border-bottom: 1px solid var(--dirty-white);
+      padding-bottom: 15px;
+    }
+
+    /* Menu Items Grid */
+    .menu-list { 
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      list-style: none; 
+      margin-bottom: 30px; 
+    }
+
+    .menu-list li { 
+      background: var(--dirty-white);
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--navy);
+      text-align: center;
+      border: 1px solid rgba(0,0,0,0.03);
+    }
+
+    /* Interactive Elements */
+    .btn-add { 
+      width: 100%;
+      padding: 15px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--navy);
+      background: transparent;
+      border: 2px dashed var(--navy);
+      border-radius: 8px;
+      cursor: pointer;
+      margin-bottom: 20px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-add:hover {
+      background: rgba(26, 42, 108, 0.05);
+    }
+
+    #ordersContainer { 
+      display: flex; 
+      flex-direction: column; 
+      gap: 12px; 
+      margin-bottom: 20px; 
+    }
+
+    /* Modern Order Row */
+    .order-col { 
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      padding: 15px;
+      background: #fafafa;
+      border-radius: 8px;
+      border: 1px solid var(--dirty-white);
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .input-group label {
+      font-size: 11px;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: #95a5a6;
+    }
+
+    .order-col select, .order-col input { 
+      padding: 10px; 
+      font-size: 14px; 
+      border: 1px solid var(--accent-gray); 
+      border-radius: 6px;
+      background: white;
+    }
+
+    .btn-finalize { 
+      width: 100%; 
+      padding: 15px;
+      font-size: 15px;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px; 
+      background: var(--navy); 
+      color: white; 
+      cursor: pointer; 
+      margin-bottom: 30px;
+      transition: transform 0.1s, background 0.2s;
+    }
+
+    .btn-finalize:active { transform: scale(0.98); }
+    .btn-finalize:hover { background: #132052; }
+
+    /* Payment Section */
+    .payment-section {
+      background: var(--dirty-white);
+      padding: 20px;
+      border-radius: 12px;
+    }
+
+    .cash-label { 
+      font-size: 12px; 
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .cash-row { 
+      display: flex; 
+      gap: 10px; 
+    }
+
+    .cash-row input { 
+      flex: 1;
+      padding: 12px; 
+      border: 1px solid var(--accent-gray); 
+      border-radius: 6px;
+      font-size: 16px;
+    }
+
+    .btn-pay { 
+      padding: 0 25px;
+      font-weight: 700;
+      border: none;
+      border-radius: 6px; 
+      background: var(--success-green); 
+      color: white; 
+      cursor: pointer; 
+    }
+
+    .btn-pay:hover { background: #219150; }
+
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <h1>Finger-Licking Goods</h1>
+    <p class="subtitle">Mmmasarap to! <em>Finalize before paying.</em></p>
+
+    <ul class="menu-list">
+      <li>Burger — ₱60</li>
+      <li>Fries — ₱50</li>
+      <li>Fishbol — ₱20</li>
+      <li>Kikiam — ₱25</li>
+    </ul>
+
+    <button class="btn-add" onclick="addOrderItem()">+ Add Food Item</button>
+
+    <div id="ordersContainer"></div>
+
+    <button class="btn-finalize" onclick="finalizeOrder()">Finalize Order</button>
+
+    <div class="payment-section">
+      <label class="cash-label" for="cashInput">Cash Amount</label>
+      <div class="cash-row">
+        <input type="number" id="cashInput" placeholder="0.00" />
+        <button class="btn-pay" onclick="pay()">Pay Now</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var menu = { burger: 60, fries: 50, fishbol: 20, kikiam: 25 };
+    var orderCount = 0;
+    var totalCost = 0;
+    var isFinalized = false;
+
+    function addOrderItem() {
+      if (orderCount > 0) {
+        var lastQty = document.getElementById("qty" + orderCount).value.trim();
+        if (lastQty === "" || parseInt(lastQty) < 1) {
+          alert("Please fill in the quantity before adding another item.");
+          return;
+        }
+      }
+
+      orderCount++;
+      var labelText = orderCount === 1 ? "Choice" : "Extra Choice " + (orderCount - 1);
+
+      var col = document.createElement("div");
+      col.className = "order-col";
+
+      var options = "";
+      for (var foodName in menu) {
+        options += '<option value="' + foodName + '">' + foodName.charAt(0).toUpperCase() + foodName.slice(1) + '</option>';
+      }
+
+      col.innerHTML = `
+        <div class="input-group">
+          <label>${labelText}</label>
+          <select id="choice${orderCount}">${options}</select>
+        </div>
+        <div class="input-group">
+          <label>Quantity</label>
+          <input type="number" id="qty${orderCount}" min="1" placeholder="Qty" />
+        </div>
+      `;
+
+      document.getElementById("ordersContainer").appendChild(col);
+      isFinalized = false;
+    }
+
+    function finalizeOrder() {
+      if (orderCount === 0) { alert("Please add at least one food item."); return; }
+
+      var lastQty = document.getElementById("qty" + orderCount).value.trim();
+      if (lastQty === "" || parseInt(lastQty) < 1) {
+        alert("Please fill in the quantity before finalizing.");
+        return;
+      }
+
+      totalCost = 0;
+      for (var i = 1; i <= orderCount; i++) {
+        var food = document.getElementById("choice" + i).value;
+        var qty = parseInt(document.getElementById("qty" + i).value);
+        totalCost += menu[food] * qty;
+      }
+
+      isFinalized = true;
+      alert("Order Finalized! Total is ₱" + totalCost);
+    }
+
+    function pay() {
+      if (!isFinalized) { alert("Please finalize your order first."); return; }
+
+      var cash = parseFloat(document.getElementById("cashInput").value);
+      if (isNaN(cash)) { alert("Please enter a cash amount."); return; }
+      if (cash < totalCost) { alert("Not enough cash! Total is ₱" + totalCost); return; }
+
+      alert("Transaction successful!\nTotal Change: ₱" + (cash - totalCost).toFixed(2));
+    }
+  </script>
+</body>
+</html>
